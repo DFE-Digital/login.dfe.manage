@@ -205,9 +205,12 @@ const validate = async (req, currentService, oldService) => {
 
   const responseTypes =
     processConfigurationTypes(req.body.response_types) || [];
-  const selectedRedirects = processRedirectUris(req.body.redirect_uris) || [];
-  const selectedLogout =
-    processRedirectUris(req.body.post_logout_redirect_uris) || [];
+  const selectedRedirects = (
+    processRedirectUris(req.body.redirect_uris) || []
+  ).map((x) => he.decode(x));
+  const selectedLogout = (
+    processRedirectUris(req.body.post_logout_redirect_uris) || []
+  ).map((x) => he.decode(x));
 
   const authFlowType = determineAuthFlowByRespType(responseTypes);
 
@@ -253,8 +256,8 @@ const validate = async (req, currentService, oldService) => {
         isHybridFlow || isAuthorisationCodeFlow
           ? req.body.clientSecret
           : oldService.clientSecret,
-      serviceHome: (req.body.serviceHome || "").trim(),
-      postResetUrl: (req.body.postResetUrl || "").trim(),
+      serviceHome: he.decode((req.body.serviceHome || "").trim()),
+      postResetUrl: he.decode((req.body.postResetUrl || "").trim()),
       redirectUris: selectedRedirects,
       postLogoutRedirectUris: selectedLogout,
       grantTypes: grantTypes || [],
