@@ -8,7 +8,8 @@ const {
   getReturnUrl,
 } = require("./utils");
 
-const policyEngine = new PolicyEngine(config);
+// policy-engine bundles its own api-client copy; register it once, here only.
+const policyEngine = new PolicyEngine(config, { registerApiClient: true });
 
 const getViewModel = async (req) => {
   const user = await getUserDetails(req);
