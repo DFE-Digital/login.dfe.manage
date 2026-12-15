@@ -506,6 +506,28 @@ describe("when editing the AUTH flow service configuration", () => {
   });
 
   // AUTH Flow
+  it("then it should decode HTML-encoded URLs from the sanitised body before storing them", async () => {
+    // ARRANGE
+    req.body.serviceHome = "https://home.com/?a=1&amp;b=&quot;2&quot;";
+    req.body.postResetUrl = "https://reset.com/?a=1&amp;b=2";
+    req.body.redirect_uris = ["https://redirect.com/?a=1&amp;b=2"];
+    req.body.post_logout_redirect_uris = ["https://logout.com/?a=1&amp;b=2"];
+
+    // ACT
+    await postServiceConfig(req, res);
+
+    // ASSERT
+    const changes = req.session.serviceConfigurationChanges[req.params.sid];
+    expect(changes.serviceHome.newValue).toBe('https://home.com/?a=1&b="2"');
+    expect(changes.postResetUrl.newValue).toBe("https://reset.com/?a=1&b=2");
+    expect(changes.redirectUris.newValue).toEqual([
+      "https://redirect.com/?a=1&b=2",
+    ]);
+    expect(changes.postLogoutRedirectUris.newValue).toEqual([
+      "https://logout.com/?a=1&b=2",
+    ]);
+  });
+
   it('then it should set the grantTypes to "authorization_code" when the selected response type is "code" - corresponding to the "Authorisation Code" flow', async () => {
     // ARRANGE
 
